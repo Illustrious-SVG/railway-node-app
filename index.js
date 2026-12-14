@@ -23,11 +23,60 @@ function subContent(reqHost) {
   return Buffer.from(links.join('\n')).toString('base64');
 }
 
+
+function clashContent() {
+  const nodes = NODES.filter(n => n.host);
+  const proxy = n => [
+    `  - name: "${n.name}"`,
+    '    type: vless',
+    `    server: ${n.host}`,
+    '    port: 443',
+    `    uuid: ${UUID}`,
+    '    network: ws',
+    '    tls: true',
+    `    servername: ${n.host}`,
+    '    udp: true',
+    '    ws-opts:',
+    '      path: /ws',
+    '      headers:',
+    `        Host: ${n.host}`,
+  ].join('\n');
+  return [
+    'mixed-port: 7890',
+    'allow-lan: false',
+    'mode: rule',
+    'log-level: info',
+    'ipv6: false',
+    'dns:',
+    '  enable: true',
+    '  ipv6: false',
+    '  enhanced-mode: fake-ip',
+    '  fake-ip-range: 198.18.0.1/16',
+    '  nameserver:',
+    '    - https://8.8.8.8/dns-query#节点选择',
+    '    - https://1.1.1.1/dns-query#节点选择',
+    '  default-nameserver: [223.5.5.5]',
+    '  proxy-server-nameserver: [223.5.5.5, 119.29.29.29]',
+    'proxies:',
+    ...nodes.map(proxy),
+    'proxy-groups:',
+    '  - name: 节点选择',
+    '    type: select',
+    `    proxies: [${nodes.map(n => '"' + n.name + '"').join(', ')}, DIRECT]`,
+    'rules:',
+    '  - MATCH,节点选择',
+    '',
+  ].join('\n');
+}
+
 const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('ok');
+  } else if (url === '/clash') {
+    res.writeHead(200, { 'Content-Type': 'text/yaml; charset=utf-8' });
+    res.end(clashContent());
   } else if (url === '/sub') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(subContent(req.headers.host || ''));
