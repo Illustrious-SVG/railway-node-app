@@ -10,8 +10,8 @@ const UUID_BYTES = Buffer.from(UUID.replace(/-/g, ''), 'hex');
 
 // Node domains for /sub; filled in after deployment (or via env).
 const NODES = [
-  { name: '美国加利福尼亚机房', host: process.env.NODE_US || '' },
-  { name: '新加坡机房', host: process.env.NODE_SG || '' },
+  { name: '美国加利福尼亚机房', host: process.env.NODE_US || 'railway-node-app-production-2fe261c3.up.railway.app' },
+  { name: '新加坡机房', host: process.env.NODE_SG || 'shimmering-delight-production-db85fcbc.up.railway.app' },
 ];
 
 function subContent(reqHost) {
